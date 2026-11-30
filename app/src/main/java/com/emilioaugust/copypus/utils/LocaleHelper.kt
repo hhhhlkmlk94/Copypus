@@ -17,7 +17,8 @@ object LocaleHelper {
     }
 
     suspend fun withSavedLocale(context: Context): Context {
-        val language = SettingsDataStore(context).getAppLanguage()
+        val appContext = context.applicationContext ?: return context
+        val language = SettingsDataStore(appContext).getAppLanguage()
         return setLocale(context, language.code)
     }
 }
