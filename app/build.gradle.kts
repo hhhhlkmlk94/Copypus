@@ -1,9 +1,14 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
     id("com.google.devtools.ksp") version "2.0.21-1.0.28"
     id("org.jetbrains.kotlin.plugin.serialization") version "2.0.21" apply true
 }
+
+val allAbis = listOf("arm64-v8a", "armeabi-v7a", "x86", "x86_64")
+val onlyAbi: String = providers.gradleProperty("onlyAbi").orNull?.takeIf { it in allAbis } ?: "arm64-v8a"
 
 android {
     namespace = "com.emilioaugust.copypus"
@@ -19,6 +24,59 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    val envStorePath = System.getenv("KEYSTORE_PATH")
+    val envStorePassword = System.getenv("KEYSTORE_PASSWORD")
+    val envKeyAlias = System.getenv("KEY_ALIAS")
+    val envKeyPassword = System.getenv("KEY_PASSWORD")
+
+    val properties = Properties()
+    val localPropertiesFile = rootProject.file("local.properties")
+    if (localPropertiesFile.exists()) {
+        localPropertiesFile.inputStream().use { properties.load(it) }
+    }
+    val gradlePropertiesFile = rootProject.file("gradle.properties")
+    if (gradlePropertiesFile.exists()) {
+        gradlePropertiesFile.inputStream().use { properties.load(it) }
+    }
+
+    val resolvedStoreFile = envStorePath?.takeIf { it.isNotBlank() }
+        ?: properties.getProperty("RELEASE_STORE_FILE", "").takeIf { it.isNotBlank() }
+    val resolvedStorePassword = envStorePassword?.takeIf { it.isNotBlank() }
+        ?: properties.getProperty("RELEASE_STORE_PASSWORD", "").takeIf { it.isNotBlank() }
+    val resolvedKeyAlias = envKeyAlias?.takeIf { it.isNotBlank() }
+        ?: properties.getProperty("RELEASE_KEY_ALIAS", "").takeIf { it.isNotBlank() }
+    val resolvedKeyPassword = envKeyPassword?.takeIf { it.isNotBlank() }
+        ?: properties.getProperty("RELEASE_KEY_PASSWORD", "").takeIf { it.isNotBlank() }
+
+    val hasReleaseSigning = resolvedStoreFile != null &&
+        resolvedStorePassword != null &&
+        resolvedKeyAlias != null &&
+        resolvedKeyPassword != null
+
+    signingConfigs {
+        create("release") {
+            if (resolvedStoreFile != null &&
+                resolvedStorePassword != null &&
+                resolvedKeyAlias != null &&
+                resolvedKeyPassword != null
+            ) {
+                storeFile = file(resolvedStoreFile)
+                storePassword = resolvedStorePassword
+                keyAlias = resolvedKeyAlias
+                keyPassword = resolvedKeyPassword
+            }
+        }
+    }
+
+    splits {
+        abi {
+            isEnable = true
+            reset()
+            include(onlyAbi)
+            isUniversalApk = false
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = true
@@ -29,6 +87,9 @@ android {
                 "proguard-rules.pro"
             )
             vcsInfo.include = false
+            if (hasReleaseSigning) {
+                signingConfig = signingConfigs.getByName("release")
+            }
         }
     }
 

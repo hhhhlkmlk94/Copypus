@@ -12,6 +12,7 @@ import androidx.glance.action.ActionParameters
 import com.emilioaugust.copypus.R
 import com.emilioaugust.copypus.data.database.AppDatabase
 import com.emilioaugust.copypus.data.repository.ClipboardRepository
+import com.emilioaugust.copypus.utils.LocaleHelper
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -22,6 +23,7 @@ class CopyLatestClipboardAction : ActionCallback {
         glanceId: GlanceId,
         parameters: ActionParameters
     ) {
+        val localizedContext = LocaleHelper.withSavedLocale(context)
         try {
             val repository = ClipboardRepository(
                 context,
@@ -32,7 +34,7 @@ class CopyLatestClipboardAction : ActionCallback {
             val item = repository.getLatestItem()
 
             if (item == null) {
-                showMessage(context, context.getString(R.string.no_copied_items))
+                showMessage(context, localizedContext.getString(R.string.no_copied_items))
                 return
             }
 
@@ -45,22 +47,22 @@ class CopyLatestClipboardAction : ActionCallback {
                     val text = item.text
 
                     if (text.isNullOrBlank()) {
-                        showMessage(context, context.getString(R.string.no_text_provided))
+                        showMessage(context, localizedContext.getString(R.string.no_text_provided))
                         return
                     }
 
                     clipboard.setPrimaryClip(
-                        ClipData.newPlainText(context.getString(R.string.copied_text), text)
+                        ClipData.newPlainText(localizedContext.getString(R.string.copied_text), text)
                     )
 
-                    showMessage(context, context.getString(R.string.text_copied))
+                    showMessage(context, localizedContext.getString(R.string.text_copied))
                 }
 
                 "IMAGE" -> {
                     val path = item.imagePath
 
                     if (path.isNullOrBlank()) {
-                        showMessage(context, context.getString(R.string.no_image_path))
+                        showMessage(context, localizedContext.getString(R.string.no_image_path))
                         return
                     }
 
@@ -68,7 +70,7 @@ class CopyLatestClipboardAction : ActionCallback {
 
                     if (!file.isFile || !file.canRead()) {
                         Log.e("CopyLatestAction", "Image not readable: $path")
-                        showMessage(context, context.getString(R.string.couldn_t_find_image_path))
+                        showMessage(context, localizedContext.getString(R.string.couldn_t_find_image_path))
                         return
                     }
 
@@ -80,23 +82,23 @@ class CopyLatestClipboardAction : ActionCallback {
 
                     val clip = ClipData.newUri(
                         context.contentResolver,
-                        "Copied image",
+                        localizedContext.getString(R.string.copied_image),
                         uri
                     )
 
                     clipboard.setPrimaryClip(clip)
 
-                    showMessage(context, context.getString(R.string.image_copied))
+                    showMessage(context, localizedContext.getString(R.string.image_copied))
                 }
 
                 else -> {
                     Log.e("CopyLatestAction", "Unknown type: ${item.type}")
-                    showMessage(context, context.getString(R.string.unknown_type))
+                    showMessage(context, localizedContext.getString(R.string.unknown_type))
                 }
             }
         } catch (e: Exception) {
             Log.e("CopyLatestAction", "Copy failed", e)
-            showMessage(context, context.getString(R.string.error_with_copy))
+            showMessage(context, localizedContext.getString(R.string.error_with_copy))
         }
     }
 

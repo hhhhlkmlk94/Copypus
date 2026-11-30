@@ -47,15 +47,16 @@ import com.emilioaugust.copypus.MainActivity
 import com.emilioaugust.copypus.R
 import com.emilioaugust.copypus.data.entity.ClipboardItem
 import com.emilioaugust.copypus.ui.theme.lighten
+import com.emilioaugust.copypus.utils.LocaleHelper
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
-import androidx.glance.LocalContext
 
 class ClipboardWidget : GlanceAppWidget() {
 
     @SuppressLint("FlowOperatorInvokedInComposition")
     override suspend fun provideGlance(context: Context, id: GlanceId) {
+        val localizedContext = LocaleHelper.withSavedLocale(context)
         val repository = ClipboardRepository(
             context.applicationContext,
             AppDatabase.getInstance(context.applicationContext)
@@ -70,7 +71,7 @@ class ClipboardWidget : GlanceAppWidget() {
                 .flowOn(Dispatchers.IO)
                 .collectAsState(initial = initial)
 
-            Content(context, latest)
+            Content(localizedContext, latest)
         }
     }
 
@@ -116,8 +117,7 @@ class ClipboardWidget : GlanceAppWidget() {
 
     @SuppressLint("RestrictedApi")
     @Composable
-    private fun Content(context: Context, last: LastItemUi) {
-        val widgetContext = LocalContext.current
+    private fun Content(widgetContext: Context, last: LastItemUi) {
         Column(
             modifier = GlanceModifier
                 .fillMaxSize()

@@ -1,12 +1,14 @@
 package com.emilioaugust.copypus.data.repository
 
+import android.content.Context
+import com.emilioaugust.copypus.R
 import com.emilioaugust.copypus.data.dao.SnippetDao
 import com.emilioaugust.copypus.data.entity.SnippetEntity
+import com.emilioaugust.copypus.utils.LocaleHelper
 import kotlinx.coroutines.flow.Flow
-import android.content.Context
 
 class SnippetRepository(
-    context: Context,
+    private val context: Context,
     private val dao: SnippetDao
 ) {
     fun observeAll(): Flow<List<SnippetEntity>> = dao.observeAll()
@@ -20,14 +22,15 @@ class SnippetRepository(
     }
 
     suspend fun create(key: String, value: String): Long {
+        val localized = LocaleHelper.withSavedLocale(context)
         val normalized = normalizeKey(key)
-        require(normalized.isNotEmpty()) { "Snippet key is empty" }
+        require(normalized.isNotEmpty()) { localized.getString(R.string.snippet_key_empty) }
         require(normalized.matches(KEY_REGEX)) {
-            "Key may contain only letters, digits, '_' and '-'"
+            localized.getString(R.string.snippet_key_invalid_chars)
         }
-        require(value.isNotEmpty()) { "Snippet value is empty" }
+        require(value.isNotEmpty()) { localized.getString(R.string.snippet_value_empty) }
         require(dao.getByKey(normalized) == null) {
-            "Snippet with key '$normalized' already exists"
+            localized.getString(R.string.snippet_key_exists, normalized)
         }
         return dao.insert(
             SnippetEntity(
@@ -42,21 +45,22 @@ class SnippetRepository(
         newKey: String,
         newValue: String
     ) {
+        val localized = LocaleHelper.withSavedLocale(context)
         val normalized = normalizeKey(newKey)
-        require(normalized.isNotEmpty()) { "Snippet key is empty" }
+        require(normalized.isNotEmpty()) { localized.getString(R.string.snippet_key_empty) }
         require(normalized.matches(KEY_REGEX)) {
-            "Key may contain only letters, digits, '_' and '-'"
+            localized.getString(R.string.snippet_key_invalid_chars)
         }
-        require(newValue.isNotEmpty()) { "Snippet value is empty" }
+        require(newValue.isNotEmpty()) { localized.getString(R.string.snippet_value_empty) }
 
         val existing = dao.getById(id)
-            ?: throw IllegalArgumentException("Snippet not found (id=$id)")
+            ?: throw IllegalArgumentException(localized.getString(R.string.snippet_not_found, id))
 
         if (existing.key != normalized) {
             val conflict = dao.getByKey(normalized)
             if (conflict != null && conflict.id != id) {
                 throw IllegalStateException(
-                    "Snippet with key '$normalized' already exists"
+                    localized.getString(R.string.snippet_key_exists, normalized)
                 )
             }
         }

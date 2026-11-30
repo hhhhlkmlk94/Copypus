@@ -24,7 +24,7 @@ class SettingsViewModel(private val dataStore: SettingsDataStore) : ViewModel() 
             .stateIn(
                 viewModelScope,
                 SharingStarted.WhileSubscribed(5000),
-                AppLanguage.ENGLISH
+                AppLanguage.CHINESE
             )
     val pauseDuration = dataStore.pauseDurationFlow
 

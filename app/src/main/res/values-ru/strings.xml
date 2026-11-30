@@ -33,6 +33,7 @@
     <string name="_15_min_pd">15 мин</string>
     <string name="_30_min_pd">30 мин</string>
     <string name="_1_hour_pd">1 час</string>
+    <string name="chinese_lng">Китайский (упр.)</string>
     <string name="english_lng">Английский</string>
     <string name="russian_lng">Русский</string>
     <string name="spanish_lng">Испанский</string>
@@ -133,4 +134,19 @@
     <string name="error_with_copy">Ошибка при копировании</string>
     <string name="couldn_t_find_image">Не удалось найти изображение</string>
     <string name="copied_image">Скопированное изображение</string>
+    <string name="snippets_description">Сохраняйте часто используемый текст и вставляйте его одним касанием</string>
+    <string name="cannot_open_destination_file">Не удалось открыть целевой файл</string>
+    <string name="cannot_open_selected_file">Не удалось открыть выбранный файл</string>
+    <string name="unknown_error">Неизвестная ошибка</string>
+    <string name="snippet_key_empty">Ключ сниппета пуст</string>
+    <string name="snippet_key_invalid_chars">Ключ может содержать только буквы, цифры, \'_\' и \'-\'</string>
+    <string name="snippet_value_empty">Текст сниппета пуст</string>
+    <string name="snippet_key_exists">Сниппет с ключом «%1$s» уже существует</string>
+    <string name="snippet_not_found">Сниппет не найден (id=%1$d)</string>
+    <string name="snippet_already_exists">Сниппет с таким ключом уже существует</string>
+    <string name="save_failed">Ошибка сохранения: %1$s</string>
+    <string name="update_failed">Ошибка обновления: %1$s</string>
+    <string name="backup_invalid_file">Недействительный или повреждённый файл резервной копии</string>
+    <string name="backup_unsupported_version">Неподдерживаемая версия резервной копии</string>
+    <string name="backup_missing_image">В резервной копии отсутствует изображение</string>
 </resources>

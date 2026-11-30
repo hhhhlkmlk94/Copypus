@@ -44,10 +44,10 @@ class SettingsDataStore(private val context: Context) {
 
     val language: Flow<AppLanguage> =
         context.dataStore.data.map { preferences ->
-            val value = preferences[APP_LANGUAGE_KEY] ?: AppLanguage.ENGLISH.name
+            val value = preferences[APP_LANGUAGE_KEY] ?: AppLanguage.CHINESE.name
 
             AppLanguage.entries.firstOrNull { it.name == value }
-                ?: AppLanguage.ENGLISH
+                ?: AppLanguage.CHINESE
         }
 
     val monitoringEnabledFlow: Flow<Boolean> = context.dataStore.data.map {
@@ -84,11 +84,11 @@ class SettingsDataStore(private val context: Context) {
 
     suspend fun getAppLanguage(): AppLanguage {
         val value = context.dataStore.data
-            .map { it[APP_LANGUAGE_KEY] ?: AppLanguage.ENGLISH.name }
+            .map { it[APP_LANGUAGE_KEY] ?: AppLanguage.CHINESE.name }
             .first()
 
         return AppLanguage.entries.firstOrNull { it.name == value }
-            ?: AppLanguage.ENGLISH
+            ?: AppLanguage.CHINESE
     }
 
     suspend fun setMonitoringEnabled(enabled: Boolean) {

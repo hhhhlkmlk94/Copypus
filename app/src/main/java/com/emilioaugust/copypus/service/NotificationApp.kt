@@ -3,10 +3,18 @@ package com.emilioaugust.copypus.service
 import android.app.Application
 import android.app.NotificationChannel
 import android.app.NotificationManager
+import android.content.Context
 import android.os.Build
 import com.emilioaugust.copypus.R
+import com.emilioaugust.copypus.utils.LocaleHelper
+import kotlinx.coroutines.runBlocking
 
 class NotificationApp : Application() {
+
+    override fun attachBaseContext(base: Context) {
+        val localized = runBlocking { LocaleHelper.withSavedLocale(base) }
+        super.attachBaseContext(localized)
+    }
 
     override fun onCreate() {
         super.onCreate()

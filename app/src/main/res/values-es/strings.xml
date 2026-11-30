@@ -33,6 +33,7 @@
     <string name="_15_min_pd">15 min</string>
     <string name="_30_min_pd">30 min</string>
     <string name="_1_hour_pd">1 hora</string>
+    <string name="chinese_lng">Chino simplificado</string>
     <string name="english_lng">Inglés</string>
     <string name="russian_lng">Ruso</string>
     <string name="spanish_lng">Español</string>
@@ -133,4 +134,19 @@
     <string name="error_with_copy">Error al copiar</string>
     <string name="couldn_t_find_image">No se pudo encontrar la imagen</string>
     <string name="copied_image">Imagen copiada</string>
+    <string name="snippets_description">Guarda texto de uso frecuente e insértalo con un toque</string>
+    <string name="cannot_open_destination_file">No se puede abrir el archivo de destino</string>
+    <string name="cannot_open_selected_file">No se puede abrir el archivo seleccionado</string>
+    <string name="unknown_error">Error desconocido</string>
+    <string name="snippet_key_empty">La clave del fragmento está vacía</string>
+    <string name="snippet_key_invalid_chars">La clave solo puede contener letras, dígitos, \'_\' y \'-\'</string>
+    <string name="snippet_value_empty">El texto del fragmento está vacío</string>
+    <string name="snippet_key_exists">Ya existe un fragmento con la clave \'%1$s\'</string>
+    <string name="snippet_not_found">Fragmento no encontrado (id=%1$d)</string>
+    <string name="snippet_already_exists">Ya existe un fragmento con esta clave</string>
+    <string name="save_failed">Error al guardar: %1$s</string>
+    <string name="update_failed">Error al actualizar: %1$s</string>
+    <string name="backup_invalid_file">Archivo de copia de seguridad no válido o dañado</string>
+    <string name="backup_unsupported_version">Versión de copia de seguridad no compatible</string>
+    <string name="backup_missing_image">Falta una imagen en la copia de seguridad</string>
 </resources>

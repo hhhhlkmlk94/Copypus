@@ -11,6 +11,8 @@ import android.util.Log
 import androidx.core.app.NotificationCompat
 import com.emilioaugust.copypus.MainActivity
 import com.emilioaugust.copypus.R
+import com.emilioaugust.copypus.utils.LocaleHelper
+import kotlinx.coroutines.runBlocking
 
 class ClipboardForegroundService : Service() {
 
@@ -35,6 +37,7 @@ class ClipboardForegroundService : Service() {
     }
 
     private fun buildNotification(): Notification {
+        val localizedContext = runBlocking { LocaleHelper.withSavedLocale(this@ClipboardForegroundService) }
         val openIntent = Intent(this, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or
                     Intent.FLAG_ACTIVITY_CLEAR_TOP
@@ -47,8 +50,8 @@ class ClipboardForegroundService : Service() {
         )
 
         return NotificationCompat.Builder(this, NotificationApp.CHANNEL_ID)
-            .setContentTitle(getString(R.string.fg_service_title))
-            .setContentText(getString(R.string.fg_service_text))
+            .setContentTitle(localizedContext.getString(R.string.fg_service_title))
+            .setContentText(localizedContext.getString(R.string.fg_service_text))
             .setSmallIcon(R.drawable.save_tile)
             .setContentIntent(pendingIntent)
             .setOngoing(true)

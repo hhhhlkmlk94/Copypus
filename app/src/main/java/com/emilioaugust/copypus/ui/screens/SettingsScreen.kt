@@ -83,9 +83,11 @@ import com.emilioaugust.copypus.data.viewmodel.SettingsViewModel
 import com.emilioaugust.copypus.ui.theme.ThemeMode
 import kotlinx.coroutines.launch
 import androidx.core.net.toUri
+import androidx.glance.appwidget.updateAll
 import com.emilioaugust.copypus.data.backup.BackupException
 import com.emilioaugust.copypus.data.backup.BackupManager
 import com.emilioaugust.copypus.service.ServiceLocator
+import com.emilioaugust.copypus.widget.ClipboardWidget
 import com.emilioaugust.copypus.utils.checkNotificationEnabled
 import com.emilioaugust.copypus.utils.isAccessibilityServiceEnabled
 import com.emilioaugust.copypus.utils.isBatteryOptimizationIgnored
@@ -105,7 +107,7 @@ fun SettingsScreen(viewModel: SettingsViewModel, onNavigateToSnippets: () -> Uni
     val context = LocalContext.current
     val themeMode by viewModel.themeMode.collectAsState(initial = ThemeMode.SYSTEM)
     val autoDelete by viewModel.autoDelete.collectAsState(initial = AutoDeleteOption.NEVER)
-    val language by viewModel.language.collectAsState(initial = AppLanguage.ENGLISH)
+    val language by viewModel.language.collectAsState(initial = AppLanguage.CHINESE)
     val pauseDuration by viewModel.pauseDuration.collectAsState(initial = PauseDuration.MIN_15)
     val backupManager = remember {
         BackupManager(
@@ -140,7 +142,7 @@ fun SettingsScreen(viewModel: SettingsViewModel, onNavigateToSnippets: () -> Uni
             isProcessing = true
             try {
                 val output = context.contentResolver.openOutputStream(uri)
-                    ?: throw IOException("Cannot open the destination file")
+                    ?: throw IOException(context.getString(R.string.cannot_open_destination_file))
 
                 output.use {
                     withContext(Dispatchers.IO) {
@@ -156,7 +158,7 @@ fun SettingsScreen(viewModel: SettingsViewModel, onNavigateToSnippets: () -> Uni
             } catch (e: Exception) {
                 Toast.makeText(
                     context,
-                    context.getString(R.string.export_failed, e.message ?: "Unknown error"),
+                    context.getString(R.string.export_failed, e.message ?: context.getString(R.string.unknown_error)),
                     Toast.LENGTH_LONG
                 ).show()
 
@@ -183,7 +185,7 @@ fun SettingsScreen(viewModel: SettingsViewModel, onNavigateToSnippets: () -> Uni
             isProcessing = true
             try {
                 val input = context.contentResolver.openInputStream(uri)
-                    ?: throw IOException("Cannot open the selected file")
+                    ?: throw IOException(context.getString(R.string.cannot_open_selected_file))
 
                 val result = input.use {
                     withContext(Dispatchers.IO) {
@@ -202,10 +204,28 @@ fun SettingsScreen(viewModel: SettingsViewModel, onNavigateToSnippets: () -> Uni
                     context.getString(R.string.wrong_password_or_corrupted_file),
                     Toast.LENGTH_LONG
                 ).show()
+            } catch (e: BackupException.InvalidBackup) {
+                Toast.makeText(
+                    context,
+                    context.getString(R.string.import_failed, context.getString(R.string.backup_invalid_file)),
+                    Toast.LENGTH_LONG
+                ).show()
+            } catch (e: BackupException.UnsupportedVersion) {
+                Toast.makeText(
+                    context,
+                    context.getString(R.string.import_failed, context.getString(R.string.backup_unsupported_version)),
+                    Toast.LENGTH_LONG
+                ).show()
+            } catch (e: BackupException.MissingImage) {
+                Toast.makeText(
+                    context,
+                    context.getString(R.string.import_failed, context.getString(R.string.backup_missing_image)),
+                    Toast.LENGTH_LONG
+                ).show()
             } catch (e: Exception) {
                 Toast.makeText(
                     context,
-                    context.getString(R.string.import_failed, e.message ?: "Unknown error"),
+                    context.getString(R.string.import_failed, e.message ?: context.getString(R.string.unknown_error)),
                     Toast.LENGTH_LONG
                 ).show()
             } finally {
@@ -384,9 +404,9 @@ fun SettingsScreen(viewModel: SettingsViewModel, onNavigateToSnippets: () -> Uni
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Column(modifier = Modifier.weight(1f)) {
-                                Text(text = "Snippets", style = MaterialTheme.typography.titleMedium)
+                                Text(text = stringResource(R.string.snippets), style = MaterialTheme.typography.titleMedium)
                                 Spacer(modifier = Modifier.height(4.dp))
-                                Text(text = "Save frequently used text and insert it with a tap", style = MaterialTheme.typography.bodySmall,
+                                Text(text = stringResource(R.string.snippets_description), style = MaterialTheme.typography.bodySmall,
                                     color = Color.Gray, modifier = Modifier.width(230.dp))
                             }
                             Icon(Icons.Default.KeyboardArrowRight, contentDescription = null)
@@ -442,6 +462,7 @@ fun SettingsScreen(viewModel: SettingsViewModel, onNavigateToSnippets: () -> Uni
                             onSelected = { lang ->
                                 scope.launch {
                                     viewModel.setLanguage(lang)
+                                    runCatching { ClipboardWidget().updateAll(context.applicationContext) }
                                     activity.recreate()
                                 }
                             }

@@ -76,7 +76,7 @@ class ReadLastClipboardActivity : ComponentActivity() {
                     val file = File(path)
                     if (!file.isFile || !file.canRead()) {
                         Log.e(TAG, "Image not readable: $path")
-                        showToast(localizedContext, getString(R.string.couldn_t_find_image))
+                        showToast(localizedContext, localizedContext.getString(R.string.couldn_t_find_image))
                         finish()
                         return@launch
                     }
@@ -90,20 +90,20 @@ class ReadLastClipboardActivity : ComponentActivity() {
                         clipboard.setPrimaryClip(
                             ClipData.newUri(
                                 contentResolver,
-                                "Copied image",
+                                localizedContext.getString(R.string.copied_image),
                                 uri
                             )
                         )
-                        showToast(localizedContext, getString(R.string.copied_image))
+                        showToast(localizedContext, localizedContext.getString(R.string.copied_image))
                     } catch (e: Exception) {
                         Log.e(TAG, "Image copy failed", e)
-                        showToast(localizedContext, getString(R.string.error_with_copy))
+                        showToast(localizedContext, localizedContext.getString(R.string.error_with_copy))
                     }
                 }
 
                 else -> {
                     Log.e(TAG, "Unknown type: ${item.type}")
-                    showToast(localizedContext, getString(R.string.unknown_type))
+                    showToast(localizedContext, localizedContext.getString(R.string.unknown_type))
                 }
             }
 
